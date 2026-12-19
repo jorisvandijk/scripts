@@ -10,12 +10,14 @@ SYNOPSIS
 
 DESCRIPTION
 
-Scans every subdirectory of ~/git for a .git folder and prints a
-color-coded table. Red marks repositories with merge conflicts. Cyan
+Searches ~/git and all folders below it for repositories (folders with
+a .git folder) and prints a color-coded table. Folders whose name starts
+with _ are skipped, along with everything inside them. The search does
+not look inside a repository once it has found one. Red marks repositories with merge conflicts. Cyan
 marks repositories that are out of sync with the remote (ahead or
 behind). Yellow marks repositories with local-only changes. Green means
 clean. Each row shows
-the repository name and a short summary of its state. The summary uses
+the repository path relative to ~/git and a short summary of its state. The summary uses
 these tokens: N conflicted, N staged, N modified, N untracked, ahead N,
 behind N. A repository with nothing pending shows "clean".
 
@@ -26,4 +28,4 @@ EXAMPLES
 
 KEYWORDS
 
-    git status, repositories, overview, dirty, branches
+    git status, repositories, overview, dirty, branches, recursive
