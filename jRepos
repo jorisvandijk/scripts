@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-#	jRepos 4.1
+#	jRepos 4.2
 #	Show git status of all repositories in ~/git
 #	Dependencies: git
-#	Keywords: git status, repositories, overview, dirty, branches
+#	Keywords: git status, repositories, overview, dirty, branches, recursive
 #	Usage: jRepos
 #
 #	By Joris van Dijk | Jorisvandijk.com
@@ -14,7 +14,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/j"
 [[ "$1" == "--help"    || "$1" == "-h" ]] && j::help "jRepos" && exit 0
 [[ -n "$1" ]]                             && j::die "Usage: jRepos (no arguments)"
 
-j::require git
+j::require git find sort
 
 j::require_vars JVAR_REPOS_DIR
 
@@ -67,7 +67,8 @@ _print_group() {
 _process_repo() {
     local repo_dir="$1"
     local repo_name conflicted staged modified untracked behind ahead label
-    repo_name="${repo_dir%/}"; repo_name="${repo_name##*/}"
+    # Path relative to the base, so nested repos with the same name stay apart
+    repo_name="${repo_dir#"$REPOS_ROOT"/}"
 
     IFS='|' read -r conflicted staged modified untracked \
         <<< "$(git -C "$repo_dir" status --porcelain 2>/dev/null | _count_states)"
@@ -88,10 +89,14 @@ _process_repo() {
 
 CONFLICT_ENTRIES=() SYNC_ENTRIES=() DIRTY_ENTRIES=() CLEAN_ENTRIES=()
 
-for REPO_DIR in "$JVAR_REPOS_DIR"/*/; do
-    [[ -d "$REPO_DIR/.git" ]] || continue
+REPOS_ROOT="${JVAR_REPOS_DIR%/}"
+
+# Skip folders starting with _ and don't descend into a repo once found
+while IFS= read -r -d '' REPO_DIR; do
     _process_repo "$REPO_DIR"
-done
+done < <(find "$REPOS_ROOT" -mindepth 1 -type d \
+            \( -name '_*' -prune -o -exec test -d '{}/.git' \; -print0 -prune \) \
+            | sort -z)
 
 TOTAL=$(( ${#CONFLICT_ENTRIES[@]} + ${#SYNC_ENTRIES[@]} + ${#DIRTY_ENTRIES[@]} + ${#CLEAN_ENTRIES[@]} ))
 [[ "$TOTAL" -eq 0 ]] && j::info "No Git repositories found in: $JVAR_REPOS_DIR" && exit 0
