@@ -37,6 +37,6 @@ for ARG in "$@"; do
 done
 
 [[ "$SHOW_HIDDEN" -eq 0 && "$PWD" == "$HOME" ]] \
-    && EXTRA=(--ignore-glob "Music|Movies|Pictures|Videos|Applications|Desktop|Library|go")
+    && EXTRA=(--ignore-glob "Music|Movies|Pictures|Videos|Applications|Desktop|Library|Public|go")
 
 exec eza "${OPTS[@]}" "${EXTRA[@]}" "$@"
